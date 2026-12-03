@@ -151,3 +151,23 @@ the section they serve. Tasks and Questions fall under **Plan & Balance**, and t
 - Deferred: a Vision Board sub-tab inside Records, until it has a management surface.
 - Device check still only reading the two tab levels at 390 px; web-only, no `cap:sync`.
 
+## New owner goal (2026-12-03) — note title names the task, range follows blocks (feature 24, round 1 of 5)
+
+**Goal:** a long-press new note title reads `New note - <task>` (e.g. `New note - Sleep`),
+and the time under the title reflects the current blocks, so deleting/changing a block
+changes the shown range.
+
+- Spec `specs/features/024-note-title-and-live-time.md`; report
+  `progress/impl_note-title-and-live-time.md`.
+- `src/lib/notes.js`: new pure `taskAtCell(cells, tasks, at)` and
+  `noteDisplayRange(cells, tasks, note, at)` — current run under the pressed cell, then
+  the run at the note's start, then the stored anchor. Retired tasks still resolve.
+- `src/components/WeekTab.jsx`: `openNoteAt` resolves the pressed task name and the live
+  range; the dialog title appends ` - <taskName>` for new, view and edit modes. The task
+  name is display-only and never written into a note.
+- `tests/unit/noteTaskAndTime.test.js` (9). Gate: 19 files, 371 tests;
+  `bash init.sh` → `[OK]`. Status `pending` → `in_review`.
+- Remaining: reviewer approval and the device check (open a Sleep block, change the run,
+  long-press again and confirm the title and range update); no `cap:sync` needed for the
+  web build but the installed APK needs a rebuild to see it.
+

@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight, Eraser, Plus, X, Mic, Sparkles, Trash2 } fro
 import { addDays, isoDate, slotLabel, endLabel, weekStatsOf, mondayOf, uid, nextColor, fmtHM } from "../lib/time";
 import { DAYS, SLOTS, OPEN_ID, clampLongPressMs } from "../lib/seed";
 import { activeTasks, activeCategories, taskIndex, resolveCell } from "../lib/tasks";
-import { notesOf, categoryRunAt, noteAt, canPlaceNote, addNote, updateNote, removeNote, cleanDictation } from "../lib/notes";
+import { notesOf, categoryRunAt, noteAt, noteDisplayRange, taskAtCell, canPlaceNote, addNote, updateNote, removeNote, cleanDictation } from "../lib/notes";
 import { dictationSupported, startDictation, cancelDictation } from "../lib/dictation";
 import { polishText } from "../lib/notePolish";
 import { card, inputCls, btnPrimary, btnGhost } from "../lib/ui";
@@ -143,9 +143,13 @@ export default function WeekTab({ tasks, categories, weeks, settings, ai, aiEnab
 
   function openNoteAt(index) {
     setNoteMsg("");
+    const pressed = taskAtCell(weekCells, tasks, index);
+    const taskName = pressed ? pressed.name : "";
     const existing = noteAt(weekNotes, index);
     if (existing) {
-      setNoteDlg({ mode: "view", id: existing.id, start: existing.start, end: existing.end, text: existing.text, error: "", notice: "", dictationError: "", micOff: false, busy: false });
+      // Show the calendar as it is now, not the range captured when the note was made.
+      const shown = noteDisplayRange(weekCells, tasks, existing, index);
+      setNoteDlg({ mode: "view", id: existing.id, start: shown.start, end: shown.end, taskName, text: existing.text, error: "", notice: "", dictationError: "", micOff: false, busy: false });
       return;
     }
     const run = categoryRunAt(weekCells, tasks, index);
@@ -157,7 +161,7 @@ export default function WeekTab({ tasks, categories, weeks, settings, ai, aiEnab
       setNoteMsg("That range already has a note. Open it first.");
       return;
     }
-    setNoteDlg({ mode: "edit", id: null, start: run.start, end: run.end, text: "", error: "", notice: "", dictationError: "", micOff: false, busy: false });
+    setNoteDlg({ mode: "edit", id: null, start: run.start, end: run.end, taskName, text: "", error: "", notice: "", dictationError: "", micOff: false, busy: false });
   }
 
   function handleCellPointerDown(d, s, e) {
@@ -408,7 +412,7 @@ export default function WeekTab({ tasks, categories, weeks, settings, ai, aiEnab
           <div className="fixed z-50 left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(24rem,92vw)] bg-zinc-900 border border-zinc-700 rounded-xl p-4 space-y-3 shadow-xl">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <div className="text-sm font-medium">{noteDlg.mode === "view" ? "Note" : noteDlg.id ? "Edit note" : "New note"}</div>
+                <div className="text-sm font-medium">{noteDlg.mode === "view" ? "Note" : noteDlg.id ? "Edit note" : "New note"}{noteDlg.taskName ? ` - ${noteDlg.taskName}` : ""}</div>
                 <div className="text-[11px] text-zinc-500">{rangeLabel(noteDlg.start, noteDlg.end)}</div>
               </div>
               <button onClick={closeNote} aria-label="Close" className="p-1 rounded-lg text-zinc-400 hover:bg-zinc-800 shrink-0"><X size={16} /></button>

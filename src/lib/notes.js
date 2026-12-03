@@ -53,6 +53,30 @@ export function categoryRunAt(cells, tasks, index) {
   return { start: day * SLOTS_PER_DAY + lo, end: day * SLOTS_PER_DAY + hi + 1 };
 }
 
+// The task painted at a half-hour index, resolved against every task — a retired task
+// is still the record of what happened in that cell. null for an empty or unknown cell.
+export function taskAtCell(cells, tasks, at) {
+  if (!Number.isInteger(at) || at < 0 || at >= WEEK_CELLS) return null;
+  const grid = cells && typeof cells === "object" ? cells : {};
+  const day = Math.floor(at / SLOTS_PER_DAY);
+  const slot = at % SLOTS_PER_DAY;
+  const id = grid[cellKey(day, slot)];
+  if (!id) return null;
+  return taskIndex(tasks).get(id) || null;
+}
+
+// The range the dialog shows follows the calendar as it is now: the current run under
+// the pressed cell wins, then the run at the note's start, then the stored anchor. A new
+// note with no run returns null, which the caller treats as "cannot open the editor".
+export function noteDisplayRange(cells, tasks, note, at) {
+  const run = categoryRunAt(cells, tasks, at);
+  if (run) return run;
+  if (!note) return null;
+  const fromStart = categoryRunAt(cells, tasks, note.start);
+  if (fromStart) return fromStart;
+  return { start: note.start, end: note.end };
+}
+
 export function noteAt(notes, index) {
   for (const note of Array.isArray(notes) ? notes : []) {
     if (note && note.start <= index && index < note.end) return note;

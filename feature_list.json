@@ -368,6 +368,27 @@
         "AC-6: `npm test --silent` passes, including a source-read test asserting the tab arrays and mounts above."
       ],
       "review": "progress/review_records-tabs.md"
+    },
+    {
+      "id": 24,
+      "name": "note-title-and-live-time",
+      "title": "Note dialog names the task and shows the current run time",
+      "status": "in_review",
+      "spec": "specs/features/024-note-title-and-live-time.md",
+      "depends_on": [
+        12,
+        15
+      ],
+      "why": "Owner request: when long-pressing a task to add a note the title should read `New note - <task name>` (for example `New note - Sleep`), and the time under it must reflect the current blocks, so deleting or changing a block changes the shown range.",
+      "acceptance": [
+        "AC-1: `taskAtCell` returns the task painted at the supplied index, including a task carrying `retired: true`; it returns `null` for an empty cell, an id in no task, and an index outside `0…335`.",
+        "AC-2: `noteDisplayRange` returns the current same-category run under the pressed index even when that differs from the note's stored `start`/`end`.",
+        "AC-3: when the pressed index no longer resolves to a task, `noteDisplayRange` returns the current run at the note's stored `start` if that cell still resolves, otherwise the note's stored `start`/`end` unchanged.",
+        "AC-4: `noteDisplayRange(cells, tasks, null, at)` returns `null` when `at` has no resolvable run, and the run when it does.",
+        "AC-5: A new-note dialog title is `New note - Sleep` for a pressed Sleep block, and the same rule supplies `Note - …` and `Edit note - …`; with no resolvable task the title is the bare mode label.",
+        "AC-6: `openNoteAt` resolves the task name from `taskAtCell(weekCells, tasks, index)` and the displayed range from `noteDisplayRange`; it stores neither in the note object.",
+        "AC-7: The note writer still stores no `taskId`, `audio` or key field; no localForage key, export envelope or settings default changes."
+      ]
     }
   ]
 }
