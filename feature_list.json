@@ -373,7 +373,7 @@
       "id": 24,
       "name": "note-title-and-live-time",
       "title": "Note dialog names the task and shows the current run time",
-      "status": "in_review",
+      "status": "done",
       "spec": "specs/features/024-note-title-and-live-time.md",
       "depends_on": [
         12,
@@ -388,7 +388,8 @@
         "AC-5: A new-note dialog title is `New note - Sleep` for a pressed Sleep block, and the same rule supplies `Note - …` and `Edit note - …`; with no resolvable task the title is the bare mode label.",
         "AC-6: `openNoteAt` resolves the task name from `taskAtCell(weekCells, tasks, index)` and the displayed range from `noteDisplayRange`; it stores neither in the note object.",
         "AC-7: The note writer still stores no `taskId`, `audio` or key field; no localForage key, export envelope or settings default changes."
-      ]
+      ],
+      "review": "progress/review_note-title-and-live-time.md"
     }
   ]
 }

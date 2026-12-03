@@ -167,7 +167,10 @@ changes the shown range.
   name is display-only and never written into a note.
 - `tests/unit/noteTaskAndTime.test.js` (9). Gate: 19 files, 371 tests;
   `bash init.sh` → `[OK]`. Status `pending` → `in_review`.
-- Remaining: reviewer approval and the device check (open a Sleep block, change the run,
-  long-press again and confirm the title and range update); no `cap:sync` needed for the
-  web build but the installed APK needs a rebuild to see it.
+- Round 2: independent reviewer `APPROVED` (`progress/review_note-title-and-live-time.md`),
+  AC-1…7 proven, gate re-run green (19 files, 371 tests, `[OK]`). Leader marked feature 24
+  `done`; no code changed this round.
+- Device check still outstanding: open a Sleep block, change the run, long-press again and
+  confirm the title and range update; no `cap:sync` needed for the web build but the
+  installed APK needs a rebuild to see it.
 
