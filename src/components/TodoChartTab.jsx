@@ -1,6 +1,6 @@
 import { Check, CheckCircle2, Clock, Inbox, Undo2 } from "lucide-react";
 import { card } from "../lib/ui";
-import { UNCATEGORIZED_COLOR, canUndoReminder, chartGroups, chartSummary, createdDate, markDone, reopenReminder, todoTimeLabel } from "../lib/reminderWall";
+import { UNCATEGORIZED_COLOR, canUndoReminder, chartGroups, chartSummary, createdDate, markDone, reopenReminder, todoWhenLabel } from "../lib/reminderWall";
 
 const tint = (color) => (/^#[0-9a-fA-F]{6}$/.test(color) ? color + "22" : "rgba(255,255,255,0.04)");
 const dateLabel = (iso) => {
@@ -53,6 +53,7 @@ export default function TodoChartTab({ reminderWall, setReminderWallP, view = "o
                 <CheckCircle2 size={16} className="mt-0.5 shrink-0" style={{ color: cat.color }} />
                 <div className="min-w-0 flex-1 space-y-1.5">
                   <p className="text-sm text-zinc-400 whitespace-pre-wrap break-words line-through decoration-zinc-600">{it.text}</p>
+                  {todoWhenLabel(it) && <p className="text-[11px] font-medium tabular-nums text-zinc-500">{todoWhenLabel(it)}</p>}
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px]">
                     <span className="inline-flex items-center gap-1 min-w-0 text-zinc-400">
                       <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: cat.color }} />
@@ -124,7 +125,7 @@ export default function TodoChartTab({ reminderWall, setReminderWallP, view = "o
                   style={{ borderLeft: `4px solid ${cat.color}`, background: tint(cat.color) }}
                 >
                   <p className="flex-1 whitespace-pre-wrap break-words text-sm leading-snug text-zinc-100">{it.text}</p>
-                  {todoTimeLabel(it) && <p className="text-[11px] font-medium tabular-nums text-zinc-300">{todoTimeLabel(it)}</p>}
+                  {todoWhenLabel(it) && <p className="text-[11px] font-medium tabular-nums text-zinc-300">{todoWhenLabel(it)}</p>}
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="inline-flex min-w-0 items-center gap-1 text-[10px] text-zinc-500" title={addedLabel(it.createdAt)}>
                       <Clock size={11} className="shrink-0" />

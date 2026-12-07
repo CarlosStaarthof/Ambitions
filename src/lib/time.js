@@ -114,6 +114,18 @@ export function normalizeOptionalClock(value) {
   return `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
 }
 
+// Optional calendar dates have no fallback either: a to-do with no date must stay
+// undated, so anything that is not a real YYYY-MM-DD becomes null. Building the
+// date back from its parts rejects the days that look valid but are not (31 Feb).
+export function normalizeOptionalDate(value) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value == null ? "" : value).trim());
+  if (!m) return null;
+  const y = parseInt(m[1], 10), mo = parseInt(m[2], 10), d = parseInt(m[3], 10);
+  const dt = new Date(y, mo - 1, d);
+  if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return null;
+  return `${m[1]}-${m[2]}-${m[3]}`;
+}
+
 // Null, not a clamp: callers that need a comparable minute must be able to tell a
 // real clock from a repaired one.
 export function minutesOfClock(value) {

@@ -1,4 +1,4 @@
-import { nextColor, normalizeOptionalClock } from "./time";
+import { nextColor, normalizeOptionalClock, normalizeOptionalDate } from "./time";
 
 // The wall is its own small store. It is deliberately not the time-block
 // `categories` and not `tasks`: a post-it is captured context, not a calendar
@@ -86,11 +86,15 @@ export function normalizeReminderWall(value) {
     const doneAt = nonEmptyString(it.doneAt);
     const startTime = normalizeOptionalClock(it.startTime);
     const endTime = normalizeOptionalClock(it.endTime);
+    const startDate = normalizeOptionalDate(it.startDate);
+    const endDate = normalizeOptionalDate(it.endDate);
     if (createdAt) item.createdAt = createdAt;
     if (updatedAt) item.updatedAt = updatedAt;
     if (doneAt) item.doneAt = doneAt;
     if (startTime) item.startTime = startTime;
     if (endTime) item.endTime = endTime;
+    if (startDate) item.startDate = startDate;
+    if (endDate) item.endDate = endDate;
     items.push(item);
     seenItems.add(it.id);
   }
@@ -217,27 +221,32 @@ export function deleteCategory(wall, id) {
   };
 }
 
-// Times are optional: a blank or malformed one is simply absent, never stored as null.
-// Keeping that rule here means every writer — the form, import and load — agrees.
-function withTimes(item, startTime, endTime) {
+// Dates and times are optional: a blank or malformed one is simply absent, never
+// stored as null. Keeping that rule here means every writer — the form, import and
+// load — agrees.
+function withSchedule(item, startTime, endTime, startDate, endDate) {
   const start = normalizeOptionalClock(startTime);
   const end = normalizeOptionalClock(endTime);
+  const startDay = normalizeOptionalDate(startDate);
+  const endDay = normalizeOptionalDate(endDate);
   if (start) item.startTime = start; else delete item.startTime;
   if (end) item.endTime = end; else delete item.endTime;
+  if (startDay) item.startDate = startDay; else delete item.startDate;
+  if (endDay) item.endDate = endDay; else delete item.endDate;
   return item;
 }
 
-export function addReminder(wall, { id, categoryId, text, at, startTime, endTime } = {}) {
+export function addReminder(wall, { id, categoryId, text, at, startTime, endTime, startDate, endDate } = {}) {
   const w = cloneWall(wall);
   const clean = trimmed(text);
   if (!clean) return { wall: w, error: "text-empty" };
   if (!w.categories.some((c) => c.id === categoryId)) return { wall: w, error: "category-missing" };
 
-  const item = withTimes({ id, categoryId, text: clean, createdAt: at, updatedAt: at }, startTime, endTime);
+  const item = withSchedule({ id, categoryId, text: clean, createdAt: at, updatedAt: at }, startTime, endTime, startDate, endDate);
   return { wall: { categories: w.categories, items: [...w.items, item] }, error: undefined };
 }
 
-export function editReminder(wall, id, { categoryId, text, at, startTime, endTime } = {}) {
+export function editReminder(wall, id, { categoryId, text, at, startTime, endTime, startDate, endDate } = {}) {
   const w = cloneWall(wall);
   const index = w.items.findIndex((it) => it.id === id);
   if (index === -1) return { wall: w, error: "reminder-not-found" };
@@ -247,7 +256,7 @@ export function editReminder(wall, id, { categoryId, text, at, startTime, endTim
   if (!clean) return { wall: w, error: "text-empty" };
   if (!w.categories.some((c) => c.id === categoryId)) return { wall: w, error: "category-missing" };
 
-  w.items[index] = withTimes({ ...w.items[index], categoryId, text: clean, updatedAt: at }, startTime, endTime);
+  w.items[index] = withSchedule({ ...w.items[index], categoryId, text: clean, updatedAt: at }, startTime, endTime, startDate, endDate);
   return { wall: { categories: w.categories, items: w.items }, error: undefined };
 }
 
@@ -262,6 +271,31 @@ export function todoTimeLabel(item) {
   if (start) return `from ${start}`;
   if (end) return `until ${end}`;
   return "";
+}
+
+function shortDate(key) {
+  const [y, m, d] = key.split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+}
+
+// The date half of the visible schedule. Like the time label it is built from the
+// normalised values, so a hand-edited stored date can never render as a stray string.
+export function todoDateLabel(item) {
+  const start = normalizeOptionalDate(item && item.startDate);
+  const end = normalizeOptionalDate(item && item.endDate);
+  if (start && end) return start === end ? shortDate(start) : `${shortDate(start)} – ${shortDate(end)}`;
+  if (start) return `from ${shortDate(start)}`;
+  if (end) return `until ${shortDate(end)}`;
+  return "";
+}
+
+// One string for the card and the post-it so the two views never disagree about how a
+// dated, timed, or dated-and-timed to-do reads.
+export function todoWhenLabel(item) {
+  const date = todoDateLabel(item);
+  const time = todoTimeLabel(item);
+  if (date && time) return `${date}, ${time}`;
+  return date || time;
 }
 
 export function markDone(wall, id, at) {

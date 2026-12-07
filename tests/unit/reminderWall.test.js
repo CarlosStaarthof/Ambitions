@@ -235,7 +235,7 @@ describe("reminder CRUD", () => {
   it("leaves no trace of a deleted reminder in a wall export", () => {
     const input = wallOf([CAT("home", "Home")], [ITEM("gone", "home", "gone"), ITEM("stay", "home", "stay")]);
     const { wall } = deleteReminder(input, "gone");
-    const envelope = JSON.parse(JSON.stringify({ version: 7, reminderWall: wall }));
+    const envelope = JSON.parse(JSON.stringify({ version: 8, reminderWall: wall }));
     expect(envelope.reminderWall.items.map((i) => i.id)).toEqual(["stay"]);
     expect(JSON.stringify(envelope)).not.toContain("gone");
   });
@@ -342,11 +342,11 @@ describe("structural guarantees (source-read)", () => {
     expect(view).not.toMatch(/window\.confirm/);
   });
 
-  // AC-14 — the envelope carries version 7 and the wall.
-  it("puts the wall in the version 7 export envelope and merges it on import", () => {
+  // AC-14 — the envelope carries version 8 and the wall.
+  it("puts the wall in the version 8 export envelope and merges it on import", () => {
     const data = read("../../src/components/DataTab.jsx");
     const payload = data.split("\n").find((l) => l.includes("const payload ="));
-    expect(payload).toMatch(/version:\s*7\b/);
+    expect(payload).toMatch(/version:\s*8\b/);
     expect(payload).toMatch(/reminderWall/);
     expect(data).toMatch(/mergeImportedReminderWall\(reminderWall, pendingImport\.reminderWall\)/);
     expect(data).toMatch(/normalizeReminderWall\(mergeImportedReminderWall/);

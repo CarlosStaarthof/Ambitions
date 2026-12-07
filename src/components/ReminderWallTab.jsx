@@ -8,7 +8,7 @@ import {
   UNCATEGORIZED_ID, UNCATEGORIZED_COLOR,
   activeReminders, archivedReminders, categoryUsage, createdDate,
   addCategory, renameCategory, deleteCategory, addReminder, editReminder, markDone,
-  deleteReminder, todoTimeLabel
+  deleteReminder, todoWhenLabel
 } from "../lib/reminderWall";
 
 const COPY = {
@@ -44,12 +44,16 @@ export default function ReminderWallTab({ reminderWall, setReminderWallP, view =
   const [newCatId, setNewCatId] = useState("");
   const [newStart, setNewStart] = useState("");
   const [newEnd, setNewEnd] = useState("");
+  const [newStartDate, setNewStartDate] = useState("");
+  const [newEndDate, setNewEndDate] = useState("");
   const [addError, setAddError] = useState("");
   const [editingId, setEditingId] = useState(null);
   const [editText, setEditText] = useState("");
   const [editCatId, setEditCatId] = useState("");
   const [editStart, setEditStart] = useState("");
   const [editEnd, setEditEnd] = useState("");
+  const [editStartDate, setEditStartDate] = useState("");
+  const [editEndDate, setEditEndDate] = useState("");
   const [editError, setEditError] = useState("");
   const [deleteError, setDeleteError] = useState("");
 
@@ -101,23 +105,24 @@ export default function ReminderWallTab({ reminderWall, setReminderWallP, view =
   function addItem() {
     const r = addReminder(reminderWall, {
       id: uid(), categoryId: selectedCat, text: newText, at: new Date().toISOString(),
-      startTime: newStart, endTime: newEnd
+      startTime: newStart, endTime: newEnd, startDate: newStartDate, endDate: newEndDate
     });
     if (r.error) { setAddError(r.error); return; }
     setReminderWallP(r.wall);
     if (newStart) ensureNotifyPermission(newStart);
-    setNewText(""); setNewStart(""); setNewEnd(""); setAddError("");
+    setNewText(""); setNewStart(""); setNewEnd(""); setNewStartDate(""); setNewEndDate(""); setAddError("");
   }
 
   function startEdit(it) {
     setEditingId(it.id); setEditText(it.text); setEditCatId(it.categoryId);
-    setEditStart(it.startTime || ""); setEditEnd(it.endTime || ""); setEditError("");
+    setEditStart(it.startTime || ""); setEditEnd(it.endTime || "");
+    setEditStartDate(it.startDate || ""); setEditEndDate(it.endDate || ""); setEditError("");
   }
 
   function commitEdit() {
     const r = editReminder(reminderWall, editingId, {
       categoryId: editCatId, text: editText, at: new Date().toISOString(),
-      startTime: editStart, endTime: editEnd
+      startTime: editStart, endTime: editEnd, startDate: editStartDate, endDate: editEndDate
     });
     if (r.error) { setEditError(r.error); return; }
     setReminderWallP(r.wall);
@@ -254,12 +259,18 @@ export default function ReminderWallTab({ reminderWall, setReminderWallP, view =
               <button onClick={addItem} className={btnPrimary + " shrink-0"}><Plus size={14} /> Add</button>
             </div>
             <div className="flex flex-wrap items-center gap-2">
+              <label className="text-[11px] text-zinc-500">Start date</label>
+              <input type="date" value={newStartDate} onChange={(e) => setNewStartDate(e.target.value)} className={inputCls + " flex-1 min-w-0 py-1.5"} />
+              <label className="text-[11px] text-zinc-500">End date</label>
+              <input type="date" value={newEndDate} onChange={(e) => setNewEndDate(e.target.value)} className={inputCls + " flex-1 min-w-0 py-1.5"} />
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
               <label className="text-[11px] text-zinc-500">Start</label>
               <input type="time" value={newStart} onChange={(e) => setNewStart(e.target.value)} className={inputCls + " flex-1 min-w-0 py-1.5"} />
               <label className="text-[11px] text-zinc-500">End</label>
               <input type="time" value={newEnd} onChange={(e) => setNewEnd(e.target.value)} className={inputCls + " flex-1 min-w-0 py-1.5"} />
             </div>
-            <p className="text-[11px] text-zinc-500">Both times are optional. A start time sends one alert when it comes around; the end time is only shown.</p>
+            <p className="text-[11px] text-zinc-500">Dates and times are optional. A start time sends one alert when it comes around — on the start date if you set one; the end date and end time are only shown.</p>
             {addError && <p className="text-[11px] text-red-400">{COPY[addError]}</p>}
           </div>
 
@@ -279,7 +290,7 @@ export default function ReminderWallTab({ reminderWall, setReminderWallP, view =
               {shown.map((it) => {
                 const cat = categoryOf(it.categoryId);
                 const armed = isArmed("rmDel" + it.id);
-                const timeLabel = todoTimeLabel(it);
+                const whenLabel = todoWhenLabel(it);
                 return (
                   <div key={it.id} className="rounded-xl border p-3 space-y-2" style={{ borderColor: cat.color, background: tint(cat.color) }}>
                     <div className="flex items-center gap-1.5 text-[11px] min-w-0" style={{ color: cat.color }}>
@@ -299,6 +310,12 @@ export default function ReminderWallTab({ reminderWall, setReminderWallP, view =
                           {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                         </select>
                         <div className="flex flex-wrap items-center gap-2">
+                          <label className="text-[11px] text-zinc-500">Start date</label>
+                          <input type="date" value={editStartDate} onChange={(e) => setEditStartDate(e.target.value)} className={inputCls + " flex-1 min-w-0 py-1.5"} />
+                          <label className="text-[11px] text-zinc-500">End date</label>
+                          <input type="date" value={editEndDate} onChange={(e) => setEditEndDate(e.target.value)} className={inputCls + " flex-1 min-w-0 py-1.5"} />
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
                           <label className="text-[11px] text-zinc-500">Start</label>
                           <input type="time" value={editStart} onChange={(e) => setEditStart(e.target.value)} className={inputCls + " flex-1 min-w-0 py-1.5"} />
                           <label className="text-[11px] text-zinc-500">End</label>
@@ -313,7 +330,7 @@ export default function ReminderWallTab({ reminderWall, setReminderWallP, view =
                     ) : (
                       <>
                         <p className="text-sm text-zinc-100 whitespace-pre-wrap break-words">{it.text}</p>
-                        {timeLabel && <p className="text-[11px] font-medium text-zinc-300 tabular-nums">{timeLabel}</p>}
+                        {whenLabel && <p className="text-[11px] font-medium text-zinc-300 tabular-nums">{whenLabel}</p>}
                         <div className="flex flex-wrap items-center justify-between gap-1">
                           <span className="inline-flex min-w-0 items-center gap-1 text-[10px] text-zinc-500" title={addedLabel(it.createdAt)}>
                             <Clock size={11} className="shrink-0" />

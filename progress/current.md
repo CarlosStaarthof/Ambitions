@@ -174,3 +174,37 @@ changes the shown range.
   confirm the title and range update; no `cap:sync` needed for the web build but the
   installed APK needs a rebuild to see it.
 
+## New owner goal (2026-12-07) — to-do dates, monthly reset, Done grid (round 1 of 5)
+
+**Goal (owner):**
+1. When adding a reminder in Records > To-Do's, add Dates (a start date and an end date)
+   with the time still optional.
+2. On To-Do's Chart, the "how many tasks have been done" section resets every month.
+3. Done on To-Do's becomes one page, a grid of three boxes per row, grouped by category
+   (including Uncategorized).
+
+**Work split (goal → features):**
+- 25 `todo-dates` — **in_review** this round (implemented, reviewer APPROVED, gate green;
+  device rendering pending). Spec `specs/features/025-todo-dates.md`; report
+  `progress/impl_todo-dates.md`; review `progress/review_todo-dates.md`.
+- 26 `todo-monthly-reset` — **spec_ready** (`specs/features/026-todo-monthly-reset.md`).
+- 27 `todo-done-grid` — **spec_ready** (`specs/features/027-todo-done-grid.md`).
+
+### Round 1 — to-do dates (feature 25)
+
+- `src/lib/time.js`: `normalizeOptionalDate` (real `YYYY-MM-DD` or null).
+- `src/lib/reminderWall.js`: optional `startDate`/`endDate` on wall items; `withSchedule`
+  writes/clears all four optional schedule keys; `todoDateLabel` + `todoWhenLabel`.
+- `src/lib/todoTimes.js`: `scheduledAt` anchors a dated to-do's start alert to its own
+  date+time (fires once, never rolls forward); undated timed items keep feature 21's daily
+  rule; `plannedTodoAlerts` uses it.
+- `ReminderWallTab.jsx`: two optional `type="date"` inputs in the new and edit forms;
+  post-its show the combined label. `TodoChartTab.jsx`: open and done cards show it.
+- `DataTab.jsx`: export `version: 8`; versions 4–7 still import undated.
+- Tests: `tests/unit/todoDates.test.js` (17); version pins updated 7 → 8 across seven test
+  files. Gate: `npm test --silent` → 20 files, 388 tests; `bash init.sh` → `[OK]`.
+- Independent reviewer APPROVED 25 (`progress/review_todo-dates.md`), all 13 ACs proven,
+  gate re-run green. Only the 390 px device render remains (AC-11).
+- Next round: implement 26 (monthly reset) then 27 (Done grid). Device checks accumulate
+  for the end of the goal (date inputs + labels at 390 px).
+

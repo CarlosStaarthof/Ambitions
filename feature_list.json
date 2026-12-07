@@ -390,6 +390,46 @@
         "AC-7: The note writer still stores no `taskId`, `audio` or key field; no localForage key, export envelope or settings default changes."
       ],
       "review": "progress/review_note-title-and-live-time.md"
+    },
+    {
+      "id": 25,
+      "name": "todo-dates",
+      "title": "Optional start and end date on a to-do, start alert anchored to it",
+      "status": "in_review",
+      "spec": "specs/features/025-todo-dates.md",
+      "depends_on": [
+        11,
+        21
+      ],
+      "why": "Owner request: a reminder needs a start date and an end date, with the time still optional. The wall item gains optional startDate/endDate, a dated start alert fires once on its date instead of repeating daily, and the export moves to version 8.",
+      "acceptance": [],
+      "review": "progress/review_todo-dates.md"
+    },
+    {
+      "id": 26,
+      "name": "todo-monthly-reset",
+      "title": "Monthly reset of the To-Do's Chart done count",
+      "status": "spec_ready",
+      "spec": "specs/features/026-todo-monthly-reset.md",
+      "depends_on": [
+        14,
+        16
+      ],
+      "why": "Owner request: the section that shows how many tasks have been done must reset every month. chartSummary counts done items in the current local month while the Done tab keeps the full archive.",
+      "acceptance": []
+    },
+    {
+      "id": 27,
+      "name": "todo-done-grid",
+      "title": "Done tab as a one-page three-per-row grid grouped by category",
+      "status": "spec_ready",
+      "spec": "specs/features/027-todo-done-grid.md",
+      "depends_on": [
+        14,
+        16
+      ],
+      "why": "Owner request: the Done section is one page with a grid view of three boxes per row, grouped by each category including Uncategorized.",
+      "acceptance": []
     }
   ]
 }

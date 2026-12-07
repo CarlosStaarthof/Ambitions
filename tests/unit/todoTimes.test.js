@@ -215,19 +215,19 @@ describe("wiring and the export", () => {
     expect(src).toMatch(/startTime: newStart, endTime: newEnd/);
     expect(src).toMatch(/startTime: editStart, endTime: editEnd/);
     expect(src).toMatch(/requestNotifyPermission\(\)/);
-    expect(src).toMatch(/todoTimeLabel\(it\)/);
+    expect(src).toMatch(/todoWhenLabel\(it\)/);
 
     const chart = read("../../src/components/TodoChartTab.jsx");
-    expect(chart).toMatch(/todoTimeLabel\(it\)/);
+    expect(chart).toMatch(/todoWhenLabel\(it\)/);
   });
 
   // AC-12
-  it("exports version 7 while older files still import and untimed items stay untimed", () => {
+  it("exports version 8 while older files still import and untimed items stay untimed", () => {
     const payload = read("../../src/components/DataTab.jsx").split("\n").find((l) => l.includes("const payload ="));
-    expect(payload).toMatch(/version:\s*7\b/);
+    expect(payload).toMatch(/version:\s*8\b/);
     expect(payload).toMatch(/\breminderWall\b/);
 
-    for (const old of [4, 5, 6]) {
+    for (const old of [4, 5, 6, 7]) {
       const file = { version: old, tasks: [], weeks: {}, reminderWall: wallOf([ITEM("old")]) };
       const imported = normalizeReminderWall(file.reminderWall);
       expect("startTime" in imported.items[0]).toBe(false);

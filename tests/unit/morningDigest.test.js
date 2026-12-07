@@ -176,9 +176,9 @@ describe("the Settings row and purity", () => {
   });
 
   // AC-10
-  it("leaves the export at version 7 and adds no permission or exact alarm", () => {
+  it("leaves the export at version 8 and adds no permission or exact alarm", () => {
     const payload = read("../../src/components/DataTab.jsx").split("\n").find((l) => l.includes("const payload ="));
-    expect(payload).toMatch(/version:\s*7\b/);
+    expect(payload).toMatch(/version:\s*8\b/);
     expect(payload).not.toMatch(/\bsettings\b/);
 
     const manifest = read("../../android/app/src/main/AndroidManifest.xml");
