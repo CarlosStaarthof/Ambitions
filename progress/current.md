@@ -261,3 +261,19 @@ changes the shown range.
   `APPROVED` reviews and a green gate. Remaining for the leader: mark 25/26/27 `done` after
   the owner's approval; device checks outstanding (date inputs + labels at 390 px, done
   grid word-wrap AC-7).
+
+### Round 5 — final full-gate pass (no source change)
+
+- Ran the full gate on the reviewed tree: `bash init.sh` → build green, `npm test --silent`
+  **20 files / 398 tests** all passing, `-> no feature in progress`, and
+  `[OK] build green, tests green, scope clean`. Nothing was skipped.
+- No source, test, `android/`, package or store file changed this round; the working tree
+  matches the two APPROVED reviews (`progress/review_todo-monthly-reset.md`,
+  `progress/review_todo-done-grid.md`) and 25's (`progress/review_todo-dates.md`).
+- All three owner requests are implemented, tested and independently approved:
+  25 date inputs + `startDate`/`endDate` + dated start alert (export v8), 26 done count
+  scoped to the local month with `doneTotal` kept for the archive, 27 Done as one-page
+  `grid-cols-3` groups by category incl. `Uncategorized`.
+- Out of my lane / not doable here: the leader marks 25/26/27 `done` after the owner's
+  approval; the 390 px device renders (date inputs + labels; long-word wrap in a Done box)
+  need a rebuilt APK (`npm run build` + `cap:sync` is web-only otherwise).
