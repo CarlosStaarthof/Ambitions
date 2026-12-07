@@ -187,8 +187,10 @@ changes the shown range.
 - 25 `todo-dates` — **in_review** this round (implemented, reviewer APPROVED, gate green;
   device rendering pending). Spec `specs/features/025-todo-dates.md`; report
   `progress/impl_todo-dates.md`; review `progress/review_todo-dates.md`.
-- 26 `todo-monthly-reset` — **spec_ready** (`specs/features/026-todo-monthly-reset.md`).
-- 27 `todo-done-grid` — **spec_ready** (`specs/features/027-todo-done-grid.md`).
+- 26 `todo-monthly-reset` — **in_review** this round (implemented, gate green). Spec
+  `specs/features/026-todo-monthly-reset.md`; report
+  `progress/impl_todo-monthly-reset.md`.
+- 27 `todo-done-grid` — **spec_ready** (`specs/features/027-todo-done-grid.md`). Next round.
 
 ### Round 1 — to-do dates (feature 25)
 
@@ -208,3 +210,17 @@ changes the shown range.
 - Next round: implement 26 (monthly reset) then 27 (Done grid). Device checks accumulate
   for the end of the goal (date inputs + labels at 390 px).
 
+
+### Round 2 — monthly reset of the done count (feature 26)
+
+- `src/lib/reminderWall.js`: `chartSummary(wall, now)` now scopes `done` to the item's
+  local `doneAt` year+month, keeps `doneTotal` for the whole archive, and bases
+  `donePercent` on `open + done` for the current month. Missing/unparseable `doneAt` is
+  ignored, never thrown on. Pure; `now` supplied by the caller.
+- `src/components/TodoChartTab.jsx`: passes the existing `now` prop in, shows
+  `N done this month`, and the Done tab's heading/empty state use `doneTotal` so the
+  archive list itself is unchanged.
+- Tests: `tests/unit/todoChart.test.js` updated for the new shape plus monthly-boundary,
+  malformed-timestamp and source-read coverage (25). Gate: `npm test --silent` → 20
+  files, 393 tests.
+- Next round: implement 27 (Done tab grouped three-per-row grid).

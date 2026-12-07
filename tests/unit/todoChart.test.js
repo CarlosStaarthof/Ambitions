@@ -63,24 +63,74 @@ describe("chartGroups", () => {
 });
 
 describe("chartSummary", () => {
-  it("counts open and done items and rounds the completed share", () => {
+  const now = new Date(2026, 10, 15, 12, 0, 0);
+
+  // AC-1 / AC-3
+  it("counts open and this month's done items and rounds the completed share", () => {
     const s = chartSummary(
       wall([], [
         { id: "a", text: "one", createdAt: "2026-11-01T10:00:00.000Z" },
         { id: "b", text: "two", createdAt: "2026-11-02T10:00:00.000Z" },
         { id: "c", text: "three", createdAt: "2026-11-03T10:00:00.000Z", doneAt: "2026-11-04T10:00:00.000Z" }
-      ])
+      ]),
+      now
     );
-    expect(s).toEqual({ open: 2, done: 1, total: 3, donePercent: 33 });
+    expect(s).toEqual({ open: 2, done: 1, doneTotal: 1, total: 3, donePercent: 33 });
   });
 
+  // AC-1 / AC-2
+  it("resets `done` each month but keeps `doneTotal` across the archive", () => {
+    const s = chartSummary(
+      wall([], [
+        { id: "a", text: "this month", createdAt: "2026-11-01T10:00:00.000Z", doneAt: new Date(2026, 10, 4, 9, 0, 0).toISOString() },
+        { id: "b", text: "last month", createdAt: "2026-10-01T10:00:00.000Z", doneAt: new Date(2026, 9, 4, 9, 0, 0).toISOString() },
+        { id: "c", text: "last year", createdAt: "2025-11-01T10:00:00.000Z", doneAt: new Date(2025, 10, 4, 9, 0, 0).toISOString() }
+      ]),
+      now
+    );
+    expect(s.done).toBe(1);
+    expect(s.doneTotal).toBe(3);
+    expect(s.total).toBe(1);
+    expect(s.donePercent).toBe(100);
+  });
+
+  // AC-5
+  it("uses the local month at a month boundary", () => {
+    const late = new Date(2026, 9, 31, 23, 30, 0);
+    const s = chartSummary(
+      wall([], [{ id: "a", text: "late", createdAt: "2026-10-01T10:00:00.000Z", doneAt: late.toISOString() }]),
+      late
+    );
+    expect(s.done).toBe(1);
+    expect(s.doneTotal).toBe(1);
+  });
+
+  // AC-4
+  it("ignores archived items with no valid done timestamp and never throws", () => {
+    const s = chartSummary(
+      wall([], [
+        { id: "a", text: "blank", doneAt: "" },
+        { id: "b", text: "junk", doneAt: "not a date" },
+        { id: "c", text: "ok", doneAt: new Date(2026, 10, 4, 9, 0, 0).toISOString() }
+      ]),
+      now
+    );
+    expect(s.done).toBe(1);
+    expect(s.doneTotal).toBe(1);
+  });
+
+  // AC-3
   it("is 0% on an empty wall, never NaN", () => {
-    expect(chartSummary(undefined)).toEqual({ open: 0, done: 0, total: 0, donePercent: 0 });
-    expect(chartSummary(wall([], []))).toEqual({ open: 0, done: 0, total: 0, donePercent: 0 });
+    expect(chartSummary(undefined, now)).toEqual({ open: 0, done: 0, doneTotal: 0, total: 0, donePercent: 0 });
+    expect(chartSummary(wall([], []), now)).toEqual({ open: 0, done: 0, doneTotal: 0, total: 0, donePercent: 0 });
   });
 
-  it("reaches 100% when every item is done", () => {
-    const s = chartSummary(wall([], [{ id: "a", text: "x", createdAt: "2026-11-01T10:00:00.000Z", doneAt: "2026-11-02T10:00:00.000Z" }]));
+  // AC-3
+  it("reaches 100% when every item is done this month", () => {
+    const s = chartSummary(
+      wall([], [{ id: "a", text: "x", createdAt: "2026-11-01T10:00:00.000Z", doneAt: new Date(2026, 10, 2, 9, 0, 0).toISOString() }]),
+      now
+    );
     expect(s.donePercent).toBe(100);
   });
 });
@@ -99,7 +149,7 @@ describe("ticking an item done moves it to the archive (AC-8)", () => {
     const r = markDone(before, "a", "2026-11-20T09:00:00.000Z");
     expect(r.error).toBeUndefined();
     expect(chartGroups(r.wall).flatMap((g) => g.items.map((it) => it.id))).toEqual(["b"]);
-    expect(chartSummary(r.wall)).toEqual({ open: 1, done: 1, total: 2, donePercent: 50 });
+    expect(chartSummary(r.wall, new Date(2026, 10, 25, 12, 0, 0))).toEqual({ open: 1, done: 1, doneTotal: 1, total: 2, donePercent: 50 });
     expect(r.wall.items.find((it) => it.id === "b")).toEqual(before.items[1]);
     expect(r.wall.items.find((it) => it.id === "a").doneAt).toBe("2026-11-20T09:00:00.000Z");
     expect(before.items.find((it) => it.id === "a").doneAt).toBeUndefined();
@@ -184,13 +234,29 @@ describe("Records and To-Do's Chart (source-read)", () => {
   it("shapes the board with the pure helpers and stays one column on a 390 px width", () => {
     const chart = read("../../src/components/TodoChartTab.jsx");
     expect(chart).toMatch(/chartGroups\(reminderWall\)/);
-    expect(chart).toMatch(/chartSummary\(reminderWall\)/);
+    expect(chart).toMatch(/chartSummary\(reminderWall, nowDate\)/);
     expect(chart).toMatch(/role="progressbar"/);
     // Single column by default; two columns only from the `sm` breakpoint up.
     expect(chart).toMatch(/grid gap-2\.5 sm:grid-cols-2/);
   });
 
-  // AC-11 / AC-12
+  // AC-6 — the summary must be derived on every tick, so the component passes `now`
+  // and names the monthly scope in the label.
+  it("passes the clock into chartSummary and labels the monthly reset", () => {
+    const chart = read("../../src/components/TodoChartTab.jsx");
+    expect(chart).toMatch(/chartSummary\(reminderWall, nowDate\)/);
+    expect(chart).toContain("done this month");
+  });
+
+  // AC-7 — the Done tab lists the whole archive and its heading reports `doneTotal`,
+  // not the monthly `done` the summary card shows.
+  it("keeps the Done tab list and heading on the full archive", () => {
+    const chart = read("../../src/components/TodoChartTab.jsx");
+    expect(chart).toMatch(/doneTotal/);
+    expect(chart).toMatch(/filter\(\(it\) => it && it\.doneAt\)/);
+  });
+
+  // AC-8
   it("adds no key, no export change and no AI or network surface", () => {
     const chart = read("../../src/components/TodoChartTab.jsx");
     expect(chart).not.toMatch(/localforage|saveKey|loadKey|callAI|aiEnabled|fetch\(/);

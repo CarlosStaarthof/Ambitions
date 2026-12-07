@@ -18,7 +18,7 @@ const addedLabel = (iso) => {
 
 export default function TodoChartTab({ reminderWall, setReminderWallP, view = "open", now }) {
   const nowDate = now instanceof Date ? now : new Date();
-  const { open, done, donePercent } = chartSummary(reminderWall);
+  const { open, done, doneTotal, donePercent } = chartSummary(reminderWall, nowDate);
   const groups = chartGroups(reminderWall);
   const categoryOf = (id) => reminderWall.categories.find((c) => c.id === id) || { name: "Uncategorized", color: UNCATEGORIZED_COLOR };
 
@@ -35,13 +35,13 @@ export default function TodoChartTab({ reminderWall, setReminderWallP, view = "o
   if (view === "done") {
     return (
       <div className="space-y-2.5">
-        {done === 0 ? (
+        {doneTotal === 0 ? (
           <div className={card + " flex flex-col items-center gap-2 px-4 py-8 text-center"}>
             <CheckCircle2 size={26} className="text-zinc-600" />
             <p className="text-sm text-zinc-500">Nothing done yet. Ticking a to-do moves it here.</p>
           </div>
         ) : (
-          <p className="px-1 text-[11px] text-zinc-500">{done} finished to-do{done === 1 ? "" : "s"}</p>
+          <p className="px-1 text-[11px] text-zinc-500">{doneTotal} finished to-do{doneTotal === 1 ? "" : "s"}</p>
         )}
         {reminderWall.items
           .filter((it) => it && it.doneAt)
@@ -91,7 +91,7 @@ export default function TodoChartTab({ reminderWall, setReminderWallP, view = "o
               <span className="text-3xl font-semibold leading-none text-amber-400">{open}</span>
               <span className="text-xs text-zinc-500">open to-do{open === 1 ? "" : "s"}</span>
             </div>
-            <div className="mt-1 text-[11px] text-zinc-500">{done} done</div>
+            <div className="mt-1 text-[11px] text-zinc-500">{done} done this month</div>
           </div>
           <div className="shrink-0 text-right">
             <div className="text-lg font-medium leading-none text-zinc-300">{donePercent}%</div>

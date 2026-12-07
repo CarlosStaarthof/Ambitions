@@ -150,15 +150,33 @@ export function chartGroups(wall) {
   return groups;
 }
 
-// The two numbers the board leads with, plus the share already done so the header
-// can show progress without the component recomputing. An empty wall is 0%, never
-// NaN, because the bar is rendered from this value directly.
-export function chartSummary(wall) {
+// The board's headline numbers reset with the local calendar month: `done` counts
+// only items whose `doneAt` falls in the current local year and month, while
+// `doneTotal` keeps the archive's full size for the Done tab heading. `now` is
+// supplied by the caller so the reset is derived on every tick and the helper stays
+// pure and testable. An empty board is 0%, never NaN, because the bar is rendered
+// from this value directly.
+export function chartSummary(wall, now = new Date()) {
   const { items } = asRawWall(wall);
   const open = activeReminders(items).length;
-  const done = archivedReminders(items).length;
+  const nowMs = timeMs(now);
+  const current = new Date(nowMs);
+
+  let done = 0;
+  let doneTotal = 0;
+  for (const it of items) {
+    if (!it || !it.doneAt) continue;
+    const doneMs = timeMs(it.doneAt);
+    if (isNaN(doneMs)) continue;
+    doneTotal += 1;
+    const d = new Date(doneMs);
+    if (!isNaN(nowMs) && d.getFullYear() === current.getFullYear() && d.getMonth() === current.getMonth()) {
+      done += 1;
+    }
+  }
+
   const total = open + done;
-  return { open, done, total, donePercent: total === 0 ? 0 : Math.round((done / total) * 100) };
+  return { open, done, doneTotal, total, donePercent: total === 0 ? 0 : Math.round((done / total) * 100) };
 }
 
 export function categoryUsage(wall, categoryId) {
