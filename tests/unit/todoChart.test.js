@@ -160,14 +160,23 @@ describe("chartSummary", () => {
   });
 
   // AC-5
-  it("uses the local month at a month boundary", () => {
-    const late = new Date(2026, 9, 31, 23, 30, 0);
-    const s = chartSummary(
-      wall([], [{ id: "a", text: "late", createdAt: "2026-10-01T10:00:00.000Z", doneAt: late.toISOString() }]),
-      late
+  it("uses the local month at a month boundary, not the UTC month", () => {
+    const nowAt = new Date(2026, 9, 31, 12, 0, 0);
+    const lateOct = new Date(2026, 9, 31, 23, 30, 0);
+    const late = chartSummary(
+      wall([], [{ id: "a", text: "late", createdAt: "2026-10-01T10:00:00.000Z", doneAt: lateOct.toISOString() }]),
+      nowAt
     );
-    expect(s.done).toBe(1);
-    expect(s.doneTotal).toBe(1);
+    expect(late.done).toBe(1);
+    expect(late.doneTotal).toBe(1);
+
+    const earlyNov = new Date(2026, 10, 1, 0, 30, 0);
+    const early = chartSummary(
+      wall([], [{ id: "b", text: "early", createdAt: "2026-10-01T10:00:00.000Z", doneAt: earlyNov.toISOString() }]),
+      nowAt
+    );
+    expect(early.done).toBe(0);
+    expect(early.doneTotal).toBe(1);
   });
 
   // AC-4

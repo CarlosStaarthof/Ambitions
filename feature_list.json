@@ -430,7 +430,8 @@
         16
       ],
       "why": "Owner request: the Done section is one page with a grid view of three boxes per row, grouped by each category including Uncategorized.",
-      "acceptance": []
+      "acceptance": [],
+      "review": "progress/review_todo-done-grid.md"
     }
   ]
 }

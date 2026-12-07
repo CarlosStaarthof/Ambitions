@@ -239,5 +239,25 @@ changes the shown range.
 - Tests: `tests/unit/todoChart.test.js` +5 (30 total) for `doneGroups` AC-1…AC-4 and the
   done-grid source read AC-5/6/8; the obsolete inline-filter assertion updated. Gate:
   `npm test --silent` → 20 files, 398 tests; `bash init.sh` → `[OK]`.
-- Remaining: independent reviewer passes for 25/26/27 and the accumulated device checks
+- Remaining: independent reviewer passes for 26/27 and the accumulated device checks
   (date inputs + labels at 390 px, done grid word-wrap AC-7).
+
+### Round 4 — independent reviews of 26 and 27; feature 26 test repair
+
+- Feature 27 `todo-done-grid`: independent reviewer **APPROVED**
+  (`progress/review_todo-done-grid.md`), all 9 ACs, gate 20 files / 398 tests, `[OK]`.
+  AC-7 (390 px word-wrap) is source-PASS with device render outstanding. Non-blocking notes
+  only (box also shows the to-do date label; impl report tail; feature_list acceptance blank).
+- Feature 26 `todo-monthly-reset`: first review **CHANGES_REQUESTED**
+  (`progress/review_todo-monthly-reset.md`) — code correct but the AC-5 test used the same
+  instant for `doneAt` and `now`, so a UTC-based month function also passed. Repaired
+  `tests/unit/todoChart.test.js:162-182`: distinct `now` (31 Oct 12:00) vs `doneAt` 23:30
+  on 31 Oct (done 1) and 00:30 on 1 Nov (done 0); verified it fails against a `getUTC*`
+  mutant under `America/New_York` and `Pacific/Auckland`, passes on the real code. No source
+  change; gate 20 files / 398 tests, `[OK]`. Re-review **APPROVED**
+  (`progress/review_todo-monthly-reset.md`): the repaired test fails under a `getUTC*`
+  mutant in both non-UTC zones and all AC-1…AC-8 are now proven.
+- All three owner requests (25 dates, 26 monthly reset, 27 Done grid) now have independent
+  `APPROVED` reviews and a green gate. Remaining for the leader: mark 25/26/27 `done` after
+  the owner's approval; device checks outstanding (date inputs + labels at 390 px, done
+  grid word-wrap AC-7).

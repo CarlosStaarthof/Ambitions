@@ -38,7 +38,18 @@
 local month boundary, malformed timestamps, empty/100% cases, and source-read checks for
 the `now` wiring and the `done this month` label.
 
-Gate: `npm test --silent` → 20 files, 393 tests passed. `bash init.sh` → `[OK]`.
+Gate: `npm test --silent` → 20 files, 393 tests passed (after feature 27 landed: 398).
+`bash init.sh` → `[OK]`.
+
+## Review repair (round 4)
+
+Reviewer `CHANGES_REQUESTED` (`progress/review_todo-monthly-reset.md`): code correct, but the
+AC-5 test used the same instant for `doneAt` and `now`, so a UTC-based month function also
+passed. `tests/unit/todoChart.test.js:162-182` now uses a distinct `now` (12:00 on 31 Oct)
+against `doneAt` 23:30 on 31 Oct (expect `done` 1) and 00:30 on 1 Nov (expect `done` 0).
+Verified: passes under `TZ=America/New_York`, `Pacific/Auckland` and `UTC`; fails against a
+`getUTC*` mutant in both non-UTC zones. Source unchanged; gate re-run
+`npm test --silent` → 20 files, 398 tests; `bash init.sh` → `[OK]`.
 
 ## Not done
 
