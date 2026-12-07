@@ -423,7 +423,7 @@
       "id": 27,
       "name": "todo-done-grid",
       "title": "Done tab as a one-page three-per-row grid grouped by category",
-      "status": "spec_ready",
+      "status": "in_review",
       "spec": "specs/features/027-todo-done-grid.md",
       "depends_on": [
         14,

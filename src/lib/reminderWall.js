@@ -150,6 +150,33 @@ export function chartGroups(wall) {
   return groups;
 }
 
+// The Done tab is one page of category sections. Done items keep the wall's
+// category order and are newest first inside a group; an item whose category is
+// gone (or absent) joins one Uncategorized group, created only when needed. The
+// archive is never rewritten, so this mirrors `chartGroups` for finished items.
+export function doneGroups(wall) {
+  const w = asRawWall(wall);
+  const done = archivedReminders(w.items);
+  const groups = w.categories
+    .map((category) => ({ category, items: done.filter((it) => it.categoryId === category.id) }))
+    .filter((g) => g.items.length > 0);
+
+  const known = new Set(w.categories.map((c) => c.id));
+  const orphans = done.filter((it) => !known.has(it.categoryId));
+  if (orphans.length > 0) {
+    const existing = groups.find((g) => g.category.id === UNCATEGORIZED_ID);
+    if (existing) {
+      existing.items = [...existing.items, ...orphans].sort((a, b) => newest(a.doneAt, b.doneAt));
+    } else {
+      groups.push({
+        category: { id: UNCATEGORIZED_ID, name: "Uncategorized", color: UNCATEGORIZED_COLOR },
+        items: orphans
+      });
+    }
+  }
+  return groups;
+}
+
 // The board's headline numbers reset with the local calendar month: `done` counts
 // only items whose `doneAt` falls in the current local year and month, while
 // `doneTotal` keeps the archive's full size for the Done tab heading. `now` is

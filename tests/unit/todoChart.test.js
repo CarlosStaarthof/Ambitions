@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
-import { createdDate, chartGroups, chartSummary, markDone } from "../../src/lib/reminderWall.js";
+import { createdDate, chartGroups, chartSummary, doneGroups, markDone } from "../../src/lib/reminderWall.js";
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
 const wall = (categories, items) => ({ categories, items });
@@ -59,6 +59,71 @@ describe("chartGroups", () => {
     const w = wall(categories, [{ id: "a", categoryId: "home", text: "x", createdAt: "2026-11-01T10:00:00.000Z" }]);
     chartGroups(w);
     expect(w.items[0].text).toBe("x");
+  });
+});
+
+describe("doneGroups", () => {
+  const categories = [
+    { id: "home", name: "Home", color: "#111111" },
+    { id: "work", name: "Work", color: "#222222" },
+    { id: "empty", name: "Empty", color: "#333333" }
+  ];
+
+  // AC-1 / AC-2
+  it("groups only done items by category in wall order, newest done first", () => {
+    const groups = doneGroups(
+      wall(categories, [
+        { id: "a", categoryId: "work", text: "older work", doneAt: "2026-11-01T10:00:00.000Z" },
+        { id: "b", categoryId: "home", text: "buy milk", doneAt: "2026-11-02T10:00:00.000Z" },
+        { id: "c", categoryId: "work", text: "newer work", doneAt: "2026-11-03T10:00:00.000Z" },
+        { id: "d", categoryId: "home", text: "still open", createdAt: "2026-11-04T10:00:00.000Z" }
+      ])
+    );
+    expect(groups.map((g) => g.category.id)).toEqual(["home", "work"]);
+    expect(groups.find((g) => g.category.id === "work").items.map((it) => it.id)).toEqual(["c", "a"]);
+    expect(groups.find((g) => g.category.id === "home").items.map((it) => it.id)).toEqual(["b"]);
+  });
+
+  // AC-2
+  it("keeps original order for equal done timestamps", () => {
+    const at = "2026-11-02T10:00:00.000Z";
+    const groups = doneGroups(
+      wall(categories, [
+        { id: "a", categoryId: "home", text: "first", doneAt: at },
+        { id: "b", categoryId: "home", text: "second", doneAt: at }
+      ])
+    );
+    expect(groups[0].items.map((it) => it.id)).toEqual(["a", "b"]);
+  });
+
+  // AC-3
+  it("puts items whose category is gone in one Uncategorized group, created only when needed", () => {
+    const groups = doneGroups(
+      wall(categories, [
+        { id: "x", categoryId: "gone", text: "orphan one", doneAt: "2026-11-02T10:00:00.000Z" },
+        { id: "y", categoryId: null, text: "orphan two", doneAt: "2026-11-03T10:00:00.000Z" },
+        { id: "z", categoryId: "home", text: "homed", doneAt: "2026-11-01T10:00:00.000Z" }
+      ])
+    );
+    expect(groups.map((g) => g.category.id)).toEqual(["home", "uncategorized"]);
+    expect(groups[1].category.name).toBe("Uncategorized");
+    expect(groups[1].items.map((it) => it.id)).toEqual(["y", "x"]);
+  });
+
+  // AC-4
+  it("drops empty categories, returns [] for empty or malformed walls, and never mutates", () => {
+    expect(doneGroups(undefined)).toEqual([]);
+    expect(doneGroups(wall([], []))).toEqual([]);
+    const groups = doneGroups(wall(categories, [{ id: "a", categoryId: "home", text: "x", doneAt: "2026-11-01T10:00:00.000Z" }]));
+    expect(groups.map((g) => g.category.id)).toEqual(["home"]);
+
+    const w = wall(categories, [
+      { id: "a", categoryId: "home", text: "x", doneAt: "2026-11-01T10:00:00.000Z" },
+      { id: "b", categoryId: "gone", text: "y", doneAt: "2026-11-02T10:00:00.000Z" }
+    ]);
+    const snapshot = JSON.parse(JSON.stringify(w));
+    doneGroups(w);
+    expect(w).toEqual(snapshot);
   });
 });
 
@@ -249,11 +314,24 @@ describe("Records and To-Do's Chart (source-read)", () => {
   });
 
   // AC-7 — the Done tab lists the whole archive and its heading reports `doneTotal`,
-  // not the monthly `done` the summary card shows.
+  // not the monthly `done` the summary card shows; feature 27 shapes it with
+  // `doneGroups` into one page of category sections.
   it("keeps the Done tab list and heading on the full archive", () => {
     const chart = read("../../src/components/TodoChartTab.jsx");
     expect(chart).toMatch(/doneTotal/);
-    expect(chart).toMatch(/filter\(\(it\) => it && it\.doneAt\)/);
+    expect(chart).toMatch(/doneGroups\(reminderWall\)/);
+  });
+
+  // AC-5 / AC-6 / AC-8 (feature 27) — one padded section per group with a three-column
+  // grid of compact boxes; colour and count come from the group, not a new control.
+  it("renders the Done view as one-page three-per-row category sections", () => {
+    const chart = read("../../src/components/TodoChartTab.jsx");
+    expect(chart).toMatch(/doneSections\.map\(\(\{ category: cat, items \}\)/);
+    expect(chart).toMatch(/grid grid-cols-3 gap-2/);
+    expect(chart).toMatch(/items\.length/);
+    expect(chart).toMatch(/style=\{\{ borderLeft: `4px solid \$\{cat\.color\}`/);
+    expect(chart).toMatch(/doneGroups\(reminderWall\)/);
+    expect(chart).not.toMatch(/useArmed|window\.confirm|deleteReminder/);
   });
 
   // AC-8

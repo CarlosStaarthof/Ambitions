@@ -190,7 +190,8 @@ changes the shown range.
 - 26 `todo-monthly-reset` — **in_review** this round (implemented, gate green). Spec
   `specs/features/026-todo-monthly-reset.md`; report
   `progress/impl_todo-monthly-reset.md`.
-- 27 `todo-done-grid` — **spec_ready** (`specs/features/027-todo-done-grid.md`). Next round.
+- 27 `todo-done-grid` — **in_review** this round (implemented, gate green). Spec
+  `specs/features/027-todo-done-grid.md`; report `progress/impl_todo-done-grid.md`.
 
 ### Round 1 — to-do dates (feature 25)
 
@@ -224,3 +225,19 @@ changes the shown range.
   malformed-timestamp and source-read coverage (25). Gate: `npm test --silent` → 20
   files, 393 tests.
 - Next round: implement 27 (Done tab grouped three-per-row grid).
+
+### Round 3 — Done tab one-page three-per-row grid (feature 27)
+
+- `src/lib/reminderWall.js`: new pure `doneGroups(wall)` — archived items grouped in wall
+  category order, newest `doneAt` first (stable ties), one `Uncategorized` group for
+  orphans created only when needed, empty groups dropped, malformed/empty wall → `[]`,
+  input never mutated.
+- `src/components/TodoChartTab.jsx`: `view === "done"` renders one section per group
+  (colour dot, name, count) with a `grid grid-cols-3 gap-2` of compact boxes showing text,
+  date/time label, done date and the existing unarmed 24-hour Undo; `doneTotal` heading and
+  empty state unchanged; Open view untouched.
+- Tests: `tests/unit/todoChart.test.js` +5 (30 total) for `doneGroups` AC-1…AC-4 and the
+  done-grid source read AC-5/6/8; the obsolete inline-filter assertion updated. Gate:
+  `npm test --silent` → 20 files, 398 tests; `bash init.sh` → `[OK]`.
+- Remaining: independent reviewer passes for 25/26/27 and the accumulated device checks
+  (date inputs + labels at 390 px, done grid word-wrap AC-7).

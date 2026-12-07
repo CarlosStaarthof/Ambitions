@@ -1,6 +1,6 @@
 import { Check, CheckCircle2, Clock, Inbox, Undo2 } from "lucide-react";
 import { card } from "../lib/ui";
-import { UNCATEGORIZED_COLOR, canUndoReminder, chartGroups, chartSummary, createdDate, markDone, reopenReminder, todoWhenLabel } from "../lib/reminderWall";
+import { canUndoReminder, chartGroups, chartSummary, createdDate, doneGroups, markDone, reopenReminder, todoWhenLabel } from "../lib/reminderWall";
 
 const tint = (color) => (/^#[0-9a-fA-F]{6}$/.test(color) ? color + "22" : "rgba(255,255,255,0.04)");
 const dateLabel = (iso) => {
@@ -20,7 +20,7 @@ export default function TodoChartTab({ reminderWall, setReminderWallP, view = "o
   const nowDate = now instanceof Date ? now : new Date();
   const { open, done, doneTotal, donePercent } = chartSummary(reminderWall, nowDate);
   const groups = chartGroups(reminderWall);
-  const categoryOf = (id) => reminderWall.categories.find((c) => c.id === id) || { name: "Uncategorized", color: UNCATEGORIZED_COLOR };
+  const doneSections = doneGroups(reminderWall);
 
   function tick(id) {
     const r = markDone(reminderWall, id, new Date().toISOString());
@@ -34,7 +34,7 @@ export default function TodoChartTab({ reminderWall, setReminderWallP, view = "o
 
   if (view === "done") {
     return (
-      <div className="space-y-2.5">
+      <div className="space-y-4">
         {doneTotal === 0 ? (
           <div className={card + " flex flex-col items-center gap-2 px-4 py-8 text-center"}>
             <CheckCircle2 size={26} className="text-zinc-600" />
@@ -43,41 +43,40 @@ export default function TodoChartTab({ reminderWall, setReminderWallP, view = "o
         ) : (
           <p className="px-1 text-[11px] text-zinc-500">{doneTotal} finished to-do{doneTotal === 1 ? "" : "s"}</p>
         )}
-        {reminderWall.items
-          .filter((it) => it && it.doneAt)
-          .sort((a, b) => (a.doneAt < b.doneAt ? 1 : a.doneAt > b.doneAt ? -1 : 0))
-          .map((it) => {
-            const cat = categoryOf(it.categoryId);
-            return (
-              <div key={it.id} className={card + " flex gap-3 p-3"} style={{ borderLeft: `4px solid ${cat.color}` }}>
-                <CheckCircle2 size={16} className="mt-0.5 shrink-0" style={{ color: cat.color }} />
-                <div className="min-w-0 flex-1 space-y-1.5">
-                  <p className="text-sm text-zinc-400 whitespace-pre-wrap break-words line-through decoration-zinc-600">{it.text}</p>
-                  {todoWhenLabel(it) && <p className="text-[11px] font-medium tabular-nums text-zinc-500">{todoWhenLabel(it)}</p>}
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px]">
-                    <span className="inline-flex items-center gap-1 min-w-0 text-zinc-400">
-                      <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: cat.color }} />
-                      <span className="truncate">{cat.name}</span>
-                    </span>
-                    <span className="text-zinc-500">{addedLabel(it.createdAt)}</span>
-                    <span className="text-zinc-500">Done {dateLabel(it.doneAt) || "date unknown"}</span>
-                    {canUndoReminder(it, nowDate) ? (
-                      <button
-                        onClick={() => undo(it.id)}
-                        aria-label="Undo done"
-                        className="inline-flex min-h-[28px] shrink-0 items-center gap-1 rounded-lg bg-zinc-800 px-2 text-[11px] font-medium text-zinc-200 hover:bg-zinc-700 active:scale-95"
-                        title="Undo done"
-                      >
-                        <Undo2 size={13} /> Undo
-                      </button>
-                    ) : (
-                      <span className="text-zinc-600">Undo closed</span>
-                    )}
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+        {doneSections.map(({ category: cat, items }) => (
+          <section key={cat.id} className="space-y-2">
+            <div className="flex items-center gap-2 px-1">
+              <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: cat.color }} />
+              <h2 className="truncate text-sm font-medium" style={{ color: cat.color }}>{cat.name}</h2>
+              <span className="shrink-0 rounded-full bg-zinc-800 px-1.5 text-[10px] leading-4 text-zinc-400">{items.length}</span>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {items.map((it) => (
+                <article
+                  key={it.id}
+                  className="flex min-h-[104px] min-w-0 flex-col gap-1.5 rounded-xl border border-zinc-800 p-2 shadow-sm shadow-black/30"
+                  style={{ borderLeft: `4px solid ${cat.color}`, background: tint(cat.color) }}
+                >
+                  <p className="flex-1 whitespace-pre-wrap break-words text-xs leading-snug text-zinc-100 line-through decoration-zinc-600">{it.text}</p>
+                  {todoWhenLabel(it) && <p className="text-[10px] font-medium tabular-nums text-zinc-300">{todoWhenLabel(it)}</p>}
+                  <p className="text-[10px] text-zinc-500" title={addedLabel(it.createdAt)}>Done {dateLabel(it.doneAt) || "date unknown"}</p>
+                  {canUndoReminder(it, nowDate) ? (
+                    <button
+                      onClick={() => undo(it.id)}
+                      aria-label="Undo done"
+                      className="inline-flex min-h-[28px] w-full shrink-0 items-center justify-center gap-1 rounded-lg bg-zinc-800 px-2 text-[11px] font-medium text-zinc-200 hover:bg-zinc-700 active:scale-95"
+                      title="Undo done"
+                    >
+                      <Undo2 size={13} /> Undo
+                    </button>
+                  ) : (
+                    <span className="text-center text-[10px] text-zinc-600">Undo closed</span>
+                  )}
+                </article>
+              ))}
+            </div>
+          </section>
+        ))}
       </div>
     );
   }
