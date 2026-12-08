@@ -12,8 +12,9 @@ const entries = (src) =>
 
 describe("Main menu order (source-read)", () => {
   // AC-1
-  it("lists the sections as plan, reminders, vision, tasks, settings", () => {
+  it("lists Overview first, then plan, reminders, vision, tasks, settings", () => {
     expect(entries(menu()).map((e) => e.id)).toEqual([
+      "overview",
       "plan",
       "reminders",
       "vision",
@@ -23,16 +24,17 @@ describe("Main menu order (source-read)", () => {
   });
 
   // AC-2
-  it("keeps the five labels, each exactly once, in the new order", () => {
+  it("keeps all six labels, each exactly once, in the new order", () => {
     const src = menu();
     expect(entries(src).map((e) => e.label)).toEqual([
+      "Overview",
       "Plan & Balance",
       "To-Do's Chart",
       "Vision Board",
       "Records",
       "Settings"
     ]);
-    for (const label of ["Plan & Balance", "To-Do's Chart", "Vision Board", "Records", "Settings"]) {
+    for (const label of ["Overview", "Plan & Balance", "To-Do's Chart", "Vision Board", "Records", "Settings"]) {
       expect(src.split(`label: "${label}"`)).toHaveLength(2);
     }
   });
@@ -40,6 +42,7 @@ describe("Main menu order (source-read)", () => {
   // AC-3
   it("keeps every section id so active highlighting and routing are unchanged", () => {
     expect(entries(menu()).map((e) => e.id).sort()).toEqual([
+      "overview",
       "plan",
       "reminders",
       "settings",
@@ -53,6 +56,7 @@ describe("Main menu order (source-read)", () => {
   // AC-4
   it("leaves the header labels mapped to the same section ids", () => {
     const app = read("../../src/App.jsx");
+    expect(app).toMatch(/overview: "Overview"/);
     expect(app).toMatch(/tasks: "Records"/);
     expect(app).toMatch(/reminders: "To-Do's Chart"/);
     expect(app).toMatch(/plan: "Plan & Balance"/);

@@ -266,6 +266,9 @@ export default function SettingsTab({ store }) {
 
   return (
     <div className="space-y-4">
+      <CategoryBar value={category} onChange={setCategory} />
+
+      {category === "ai" && (
       <div className={card + " p-4 space-y-3"}>
         <div className="flex items-center gap-2 text-sm font-medium"><Sparkles size={16} className="text-amber-400" /> AI features</div>
 
@@ -347,11 +350,13 @@ export default function SettingsTab({ store }) {
           </div>
         )}
       </div>
+      )}
 
-      <LongPressCard store={store} />
+      {category === "notifications" && <RemindersCard store={store} />}
 
-      <RemindersCard store={store} />
+      {category === "features" && <LongPressCard store={store} />}
 
+      {category === "data" && (
       <DataTab
         tasks={store.tasks}
         categories={store.categories}
@@ -368,6 +373,7 @@ export default function SettingsTab({ store }) {
         setVisionP={store.setVisionP}
         setReminderWallP={store.setReminderWallP}
       />
+      )}
     </div>
   );
 }

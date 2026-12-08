@@ -19,7 +19,7 @@ import ReminderWallTab from "./components/ReminderWallTab";
 import TodoChartTab from "./components/TodoChartTab";
 import SettingsTab from "./components/SettingsTab";
 
-const SECTION_LABEL = { plan: "Plan & Balance", tasks: "Records", reminders: "To-Do's Chart", vision: "Vision Board", settings: "Settings" };
+const SECTION_LABEL = { overview: "Overview", plan: "Plan & Balance", tasks: "Records", reminders: "To-Do's Chart", vision: "Vision Board", settings: "Settings" };
 
 function SubTabs({ value, onChange, tabs, nested = false }) {
   return (
@@ -35,7 +35,6 @@ export default function App() {
   const store = useStore();
   const [section, setSection] = useState("plan");
   const [menuOpen, setMenuOpen] = useState(false);
-  const [planSub, setPlanSub] = useState("week");
   const [recordsSub, setRecordsSub] = useState("plan");
   const [taskSub, setTaskSub] = useState("tasks");
   const [recordsReminderSub, setRecordsReminderSub] = useState("wall");
@@ -127,12 +126,12 @@ export default function App() {
 
         {!online && <div className="mb-3 text-xs bg-zinc-900 border border-zinc-700 text-zinc-400 rounded-lg p-2">{aiEnabled ? "Offline — everything works except the AI features." : "Offline — everything still works."}</div>}
 
+        {section === "overview" && (
+          <BalanceTab tasks={store.tasks} categories={store.categories} weeks={store.weeks} weekStart={weekStart} questions={store.questions} reflections={store.reflections} setReflectionsP={store.setReflectionsP} online={online} aiEnabled={aiEnabled} ai={ai} />
+        )}
+
         {section === "plan" && (
-          <>
-            <SubTabs value={planSub} onChange={setPlanSub} tabs={[["week", "Week"], ["balance", "Balance"]]} />
-            {planSub === "week" && <WeekTab tasks={store.tasks} categories={store.categories} weeks={store.weeks} settings={store.settings} ai={ai} aiEnabled={aiEnabled} setWeeksP={store.setWeeksP} setTasksP={store.setTasksP} weekStart={weekStart} setWeekStart={setWeekStart} />}
-            {planSub === "balance" && <BalanceTab tasks={store.tasks} categories={store.categories} weeks={store.weeks} weekStart={weekStart} questions={store.questions} reflections={store.reflections} setReflectionsP={store.setReflectionsP} online={online} aiEnabled={aiEnabled} ai={ai} />}
-          </>
+          <WeekTab tasks={store.tasks} categories={store.categories} weeks={store.weeks} settings={store.settings} ai={ai} aiEnabled={aiEnabled} setWeeksP={store.setWeeksP} setTasksP={store.setTasksP} weekStart={weekStart} setWeekStart={setWeekStart} />
         )}
 
         {section === "tasks" && (

@@ -1,8 +1,9 @@
-import { X, CalendarRange, ListTodo, StickyNote, Images, Settings } from "lucide-react";
+import { X, LayoutDashboard, CalendarRange, ListTodo, StickyNote, Images, Settings } from "lucide-react";
 
 // Account and Logout are deliberately absent — v1 ships account-free, and a menu
 // entry that only says "coming soon" is a dead end. Restore them with the accounts phase.
 const ITEMS = [
+  { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "plan", label: "Plan & Balance", icon: CalendarRange },
   { id: "reminders", label: "To-Do's Chart", icon: StickyNote },
   { id: "vision", label: "Vision Board", icon: Images },

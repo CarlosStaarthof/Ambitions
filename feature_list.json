@@ -432,6 +432,35 @@
       "why": "Owner request: the Done section is one page with a grid view of three boxes per row, grouped by each category including Uncategorized.",
       "acceptance": [],
       "review": "progress/review_todo-done-grid.md"
+    },
+    {
+      "id": 28,
+      "name": "settings-categories",
+      "title": "Settings organized into AI / Notifications / Features / Your data categories",
+      "status": "in_review",
+      "spec": "specs/features/028-settings-categories.md",
+      "depends_on": [
+        19,
+        20,
+        21,
+        22,
+        25
+      ],
+      "why": "Owner request: Settings is one long scroll mixing AI setup, notification preferences, the week-note hold time and import/export. Group them under four named categories, landing on AI.",
+      "acceptance": []
+    },
+    {
+      "id": 29,
+      "name": "overview-section",
+      "title": "Overview section: Balance moved out of Plan & Balance",
+      "status": "in_review",
+      "spec": "specs/features/029-overview-section.md",
+      "depends_on": [
+        18,
+        23
+      ],
+      "why": "Owner request: the Balance view is buried as a sub-tab inside Plan & Balance. Give it its own top-level Overview section, leaving Plan & Balance on the Week painter.",
+      "acceptance": []
     }
   ]
 }

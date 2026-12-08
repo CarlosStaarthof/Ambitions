@@ -1,5 +1,26 @@
 # Current session
 
+## Active task — Settings categories + Overview (round 2)
+
+**Owner goal:** (1) Organize Settings into categories: AI (landing), Notifications,
+Features (week-note hold time and future toggles), Your data (import/export). (2) Add a
+top-level **Overview** section and move the Balance view out of Plan & Balance.
+
+- **028 settings-categories — in_review.** Spec `specs/features/028-settings-categories.md`.
+  Round 1 declared `CATEGORIES`/`CategoryBar`/`category` state; round 2 wires them:
+  `SettingsTab.jsx` renders the bar and restricts each card to its category
+  (`ai`/`notifications`/`features`/`data`). Test `tests/unit/settingsCategories.test.js` (7).
+- **029 overview-section — in_review.** Spec `specs/features/029-overview-section.md`.
+  `AppMenu.jsx` gains `Overview` (first, `LayoutDashboard`); `App.jsx` renders
+  `BalanceTab` under `section === "overview"`, renders `WeekTab` directly under `plan`,
+  drops the Week/Balance sub-tabs and `planSub`. Default landing stays `plan`.
+  Tests: updated `tests/unit/menuOrder.test.js`, new `tests/unit/overviewSection.test.js`
+  (7).
+- Gate: `npm test --silent` → 22 files, 412 tests; `npm run build` green.
+- No stored-shape change; export stays `version: 8`.
+
+---
+
 **Date:** 2026-11-25
 **Goal (owner):** Ambitions — Notifications v2. In Settings > Notifications:
 1. Unrecorded-time nudge: toggle, gap 1h default (1h/1.5h/2h), one nudge per gap,
