@@ -13,6 +13,29 @@ import DataTab from "./DataTab";
 
 const CUSTOM = "__custom__";
 
+// The four kinds of control that live here. AI is the landing page; Features collects
+// behavioural tweaks (today just the hold time) so future ones have a home.
+const CATEGORIES = [
+  { id: "ai", label: "AI" },
+  { id: "notifications", label: "Notifications" },
+  { id: "features", label: "Features" },
+  { id: "data", label: "Your data" }
+];
+
+function CategoryBar({ value, onChange }) {
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {CATEGORIES.map((c) => (
+        <button
+          key={c.id}
+          onClick={() => onChange(c.id)}
+          className={"px-3 py-1.5 rounded-lg text-sm " + (value === c.id ? "bg-amber-500 text-black font-medium" : "text-zinc-300 bg-zinc-900 border border-zinc-800 hover:bg-zinc-800")}
+        >{c.label}</button>
+      ))}
+    </div>
+  );
+}
+
 // The hold time is a preference, not week data. Both buttons clamp through the same
 // helper the gesture uses, so the label can never promise a value the timer ignores.
 function LongPressCard({ store }) {
@@ -209,6 +232,7 @@ export default function SettingsTab({ store }) {
   const setAi = (patch) => store.setSettingsP((prev) => ({ ...prev, ai: { ...prev.ai, ...patch } }));
   const setKey = (provider, value) => store.setAiKeyP(provider, value);
 
+  const [category, setCategory] = useState("ai");
   const [reveal, setReveal] = useState(false);
   const [models, setModels] = useState(null);            // live list, once fetched
   const [load, setLoad] = useState({ busy: false, error: "", ok: false });
